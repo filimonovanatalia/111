@@ -2,9 +2,8 @@
 #include <stdio.h>
 #include <locale.h>
 
-int check(double x, double y, double r_big, double r_small);
-void draw_area(double x_min, double x_max, double y_min, double y_max,
-               double step, double r_big, double r_small);
+int check(double x, double y);
+void draw_area(char symbol);
 double task1(double x);
 
 int main() {
@@ -30,7 +29,7 @@ int main() {
             double x, y;
             printf("Введите координаты x и y: ");
             scanf("%lf %lf", &x, &y);
-            if (check(x, y, 6.0, 3.0) == 1) {
+            if (check(x, y) == 1) {
                 printf("Точка принадлежит области.\n");
             }
             else {
@@ -39,8 +38,11 @@ int main() {
             break;
         }
         case 2: {
+            char symbol;
+            printf("Введите символ для рисования: ");
+            scanf(" %c", &symbol);
             printf("\nРисуем фигуру:\n\n");
-            draw_area(-6.0, 6.0, 0.0, 6.0, 0.5, 6.0, 3.0);
+            draw_area(symbol);
             break;
         }
         case 3: {
@@ -64,7 +66,10 @@ int main() {
     return 0;
 }
 
-int check(double x, double y, double r_big, double r_small) {
+int check(double x, double y) {
+    double r_big = 6.0;
+    double r_small = 3.0;
+
     if (y >= 0 &&
         (x * x + y * y <= r_big * r_big) &&
         !(x >= 0 && (x * x + y * y <= r_small * r_small))) {
@@ -73,12 +78,15 @@ int check(double x, double y, double r_big, double r_small) {
     return 0;
 }
 
-void draw_area(double x_min, double x_max, double y_min, double y_max,
-               double step, double r_big, double r_small) {
+void draw_area(char symbol) {
+    double x_min = -6.0, x_max = 6.0;
+    double y_min = 0.0, y_max = 6.0;
+    double step = 0.5;
+
     for (double y = y_max; y >= y_min; y -= step) {
         for (double x = x_min; x <= x_max; x += step) {
-            if (check(x, y, r_big, r_small)) {
-                printf("* ");
+            if (check(x, y)) {
+                printf("%c ", symbol);
             }
             else {
                 printf("  ");
