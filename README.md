@@ -1,114 +1,117 @@
 # 111
 #include <stdio.h>
-#include <locale.h>
 
-#define r_big 6.0
-#define r_small 3.0
-#define x_min -6.0
-#define x_max 6.0
-#define y_min 0.0
-#define y_max 6.0
-#define step 0.5
+int main(void) {
+    int strok, stolb;
 
-int check(double x, double y);
-int draw_area(char symbol);
-double task1(double x);
-
-int main() {
-    setlocale(LC_CTYPE, "RUS");
-    int choice = 0;
-
-    while (choice != 4) {
-        printf("\n МЕНЮ \n");
-        printf("1. Проверить принадлежность точки\n");
-        printf("2. Нарисовать область\n");
-        printf("3. Вычислить функцию\n");
-        printf("4. Завершить программу\n");
-        printf("Выберите пункт: ");
-
-        if (scanf("%d", &choice) != 1) {
-            printf("Ошибка ввода. Введите число от 1 до 4.\n");
-            while (getchar() != '\n');
-            continue;
-        }
-
-        switch (choice) {
-        case 1: {
-            double x, y;
-            printf("Введите координаты x и y: ");
-            scanf("%lf %lf", &x, &y);
-            if (check(x, y) == 1) {
-                printf("Точка принадлежит области.\n");
-            }
-            else {
-                printf("Точка НЕ принадлежит области.\n");
-            }
-            break;
-        }
-        case 2: {
-            char symbol;
-            printf("Введите символ для рисования: ");
-            scanf(" %c", &symbol);
-            printf("\nРисуем фигуру:\n\n");
-            int count = draw_area(symbol);
-            printf("\nИспользовано символов: %d\n", count);
-            break;
-        }
-        case 3: {
-            double x;
-            printf("Введите значение x: ");
-            scanf("%lf", &x);
-            printf("Результат: %.4f\n", task1(x));
-            break;
-        }
-        case 4: {
-            printf("\nПрограмма завершена.\n");
-            break;
-        }
-        default: {
-            printf("Неверный пункт меню. Попробуйте снова.\n");
-            break;
-        }
-        }
-    }
-
-    return 0;
-}
-
-int check(double x, double y) {
-    if (y >= 0 &&
-        (x * x + y * y <= r_big * r_big) && !(x >= 0 && (x * x + y * y <= r_small * r_small))) {
+    printf("Введите количество строк: ");
+    if (scanf("%d", &strok) != 1 || strok <= 0) {
+        printf("Ошибка: количество строк должно быть положительным числом.\n");
         return 1;
     }
-    return 0;
-}
 
-int draw_area(char symbol) {
-    int count = 0;
+    printf("Введите количество столбцов: ");
+    if (scanf("%d", &stolb) != 1 || stolb <= 0) {
+        printf("Ошибка: количество столбцов должно быть положительным числом.\n");
+        return 1;
+    }
 
-    for (double y = y_max; y >= y_min; y -= step) {
-        for (double x = x_min; x <= x_max; x += step) {
-            if (check(x, y)) {
-                printf("%c ", symbol);
-                count++;
-            }
-            else {
-                printf("  ");
-            }
+    char tabl[strok][stolb];
+
+    // Шаг 1. Заполнение таблицы по правилу варианта 2
+    // Порядковый номер в алфавите (1..26): (j % 26) + 1
+    // Буква: 'A' + ((j % 26) + 1) - 1 = 'A' + (j % 26)
+    for (int i = 0; i < strok; i++) {
+        for (int j = 0; j < stolb; j++) {
+            int nomer_bukvi = (j % 26) + 1; // от 1 до 26 даже при j > 26
+            tabl[i][j] = (char)('A' + nomer_bukvi - 1);
+        }
+    }
+
+    // Шаг 2. Вывод таблицы с индексами строк и столбцов
+    printf("\nТаблица букв (тренажёр Цезаря):\n     ");
+    for (int j = 0; j < stolb; j++) {
+        printf("%3d", j);
+    }
+    printf("\n");
+
+    for (int i = 0; i < strok; i++) {
+        printf("%3d: ", i);
+        for (int j = 0; j < stolb; j++) {
+            printf("  %c", tabl[i][j]);
         }
         printf("\n");
     }
 
-    return count;
+    // Шаг 3. Отдельные элементы
+    printf("\nВыделенные элементы:\n");
+    printf("Левый верхний угол [0][0]: %c\n", tabl[0][0]);
+    printf("Правый верхний угол [0][%d]: %c\n", stolb - 1, tabl[0][stolb - 1]);
+    printf("Левый нижний угол [%d][0]: %c\n", strok - 1, tabl[strok - 1][0]);
+    printf("Правый нижний угол [%d][%d]: %c\n", strok - 1, stolb - 1, tabl[strok - 1][stolb - 1]);
+
+    if (strok >= 2) {
+        printf("Во второй строке (индекс 1, столбец 0): %c\n", tabl[1][0]);
+    } else {
+        printf("Второй строки нет (строк меньше 2).\n");
+    }
+
+    if (stolb >= 2) {
+        printf("В предпоследнем столбце (индекс %d, строка 0): %c\n", stolb - 2, tabl[0][stolb - 2]);
+    } else {
+        printf("Предпоследнего столбца нет (столбцов меньше 2).\n");
+    }
+
+    // Шаг 4. Поиск элементов
+    int nuzh_stroka;
+    printf("\nВведите индекс строки для поиска минимального элемента (0..%d): ", strok - 1);
+    if (scanf("%d", &nuzh_stroka) != 1 || nuzh_stroka < 0 || nuzh_stroka >= strok) {
+        printf("Неверный индекс строки.\n");
+        return 1;
+    }
+
+    char min_v_stroke = tabl[nuzh_stroka][0];
+    for (int j = 1; j < stolb; j++) {
+        if (tabl[nuzh_stroka][j] < min_v_stroke) {
+            min_v_stroke = tabl[nuzh_stroka][j];
+        }
+    }
+    printf("Минимальный элемент в строке %d: %c\n", nuzh_stroka, min_v_stroke);
+
+    int nuzh_stolb;
+    printf("Введите индекс столбца для поиска максимального элемента (0..%d): ", stolb - 1);
+    if (scanf("%d", &nuzh_stolb) != 1 || nuzh_stolb < 0 || nuzh_stolb >= stolb) {
+        printf("Неверный индекс столбца.\n");
+        return 1;
+    }
+
+    char max_v_stolbce = tabl[0][nuzh_stolb];
+    for (int i = 1; i < strok; i++) {
+        if (tabl[i][nuzh_stolb] > max_v_stolbce) {
+            max_v_stolbce = tabl[i][nuzh_stolb];
+        }
+    }
+    printf("Максимальный элемент в столбце %d: %c\n", nuzh_stolb, max_v_stolbce);
+
+    char iskomaya_bukva;
+    printf("Введите заглавную букву (A-Z) для поиска на главной диагонали: ");
+    scanf(" %c", &iskomaya_bukva);
+
+    int diag_dlina = (strok < stolb) ? strok : stolb;
+    int naydeno = 0;
+
+    for (int k = 0; k < diag_dlina; k++) {
+        if (tabl[k][k] == iskomaya_bukva) {
+            printf("Буква '%c' найдена на диагонали в позиции [%d][%d].\n", iskomaya_bukva, k, k);
+            naydeno = 1;
+        }
+    }
+    if (!naydeno) {
+        printf("Буква '%c' на главной диагонали не найдена.\n", iskomaya_bukva);
+    }
+
+    return 0;
 }
 
-double task1(double x) {
-    if (x <= 13) {
-        return -x * x * x + 9.0;
-    }
-    else {
-        return -3.0 / (x + 1.0);
-    }
-}
 
 
