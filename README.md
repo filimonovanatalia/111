@@ -1,6 +1,7 @@
 # 111
 #include <stdio.h>
 #include <locale.h>
+
 #define r_big 6.0
 #define r_small 3.0
 #define x_min -6.0
@@ -8,12 +9,15 @@
 #define y_min 0.0
 #define y_max 6.0
 #define step 0.5
+
 int check(double x, double y);
-void draw_area(char symbol);
+int draw_area(char symbol);
 double task1(double x);
+
 int main() {
     setlocale(LC_CTYPE, "RUS");
     int choice = 0;
+
     while (choice != 4) {
         printf("\n МЕНЮ \n");
         printf("1. Проверить принадлежность точки\n");
@@ -21,11 +25,13 @@ int main() {
         printf("3. Вычислить функцию\n");
         printf("4. Завершить программу\n");
         printf("Выберите пункт: ");
+
         if (scanf("%d", &choice) != 1) {
             printf("Ошибка ввода. Введите число от 1 до 4.\n");
             while (getchar() != '\n');
             continue;
         }
+
         switch (choice) {
         case 1: {
             double x, y;
@@ -44,7 +50,8 @@ int main() {
             printf("Введите символ для рисования: ");
             scanf(" %c", &symbol);
             printf("\nРисуем фигуру:\n\n");
-            draw_area(symbol);
+            int count = draw_area(symbol);
+            printf("\nИспользовано символов: %d\n", count);
             break;
         }
         case 3: {
@@ -64,16 +71,20 @@ int main() {
         }
         }
     }
+
     return 0;
 }
+
 int check(double x, double y) {
     if (y >= 0 &&
-        (x * x + y * y <= r_big * r_big) &&!(x >= 0 && (x * x + y * y <= r_small * r_small))) {
+        (x * x + y * y <= r_big * r_big) && !(x >= 0 && (x * x + y * y <= r_small * r_small))) {
         return 1;
     }
     return 0;
 }
-int draw_area(int count){
+
+int draw_area(char symbol) {
+    int count = 0;
 
     for (double y = y_max; y >= y_min; y -= step) {
         for (double x = x_min; x <= x_max; x += step) {
@@ -87,7 +98,10 @@ int draw_area(int count){
         }
         printf("\n");
     }
+
+    return count;
 }
+
 double task1(double x) {
     if (x <= 13) {
         return -x * x * x + 9.0;
